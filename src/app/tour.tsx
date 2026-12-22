@@ -10,6 +10,7 @@ const steps = tourSteps;
 
 const CARD_W = 360;
 const GAP = 16;
+const CARD_SPACE = 260;
 
 /** Picks the most natural-sounding English voice the browser offers. */
 function pickVoice(voices: SpeechSynthesisVoice[]) {
@@ -30,7 +31,7 @@ function pickVoice(voices: SpeechSynthesisVoice[]) {
 export default function Tour({ open, onClose, onTrySample }: { open: boolean; onClose: () => void; onTrySample: () => void }) {
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const [viewport, setViewport] = useState({ w: 1200, h: 800 });
+  const [viewport, setViewport] = useState({ w: 1200, h: 800, top: 0 });
   const [muted, setMuted] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const voices = useRef<SpeechSynthesisVoice[]>([]);
@@ -108,10 +109,19 @@ export default function Tour({ open, onClose, onTrySample }: { open: boolean; on
   useEffect(() => {
     if (!open) return;
     const target = step.target ? document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`) : null;
-    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const headerBottom = () => Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0);
+    if (target) {
+      // Scroll so the target sits below the sticky header: centred if it fits, otherwise top-aligned.
+      const r = target.getBoundingClientRect();
+      const top = headerBottom();
+      const room = window.innerHeight - top;
+      // Centre the target with room for the tour card below it; if both do not fit, pin it just under the header.
+      const offset = r.height + 44 + CARD_SPACE < room ? (room - r.height - CARD_SPACE) / 2 : 24;
+      window.scrollTo({ top: window.scrollY + r.top - top - offset, behavior: "smooth" });
+    }
     let frame = 0;
     const track = () => {
-      setViewport({ w: window.innerWidth, h: window.innerHeight });
+      setViewport({ w: window.innerWidth, h: window.innerHeight, top: headerBottom() });
       setRect(target ? target.getBoundingClientRect() : null);
       frame = requestAnimationFrame(track);
     };
@@ -135,8 +145,11 @@ export default function Tour({ open, onClose, onTrySample }: { open: boolean; on
   if (!open) return null;
 
   const pad = 10;
+  // Keep the spotlight inside the visible area under the header.
+  const holeTop = rect ? Math.max(rect.top - pad, viewport.top + 8) : 0;
+  const holeBottom = rect ? Math.min(rect.bottom + pad, viewport.h - 8) : 0;
   const hole = rect
-    ? { top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }
+    ? { top: holeTop, left: rect.left - pad, width: rect.width + pad * 2, height: Math.max(0, holeBottom - holeTop) }
     : { top: viewport.h / 2, left: viewport.w / 2, width: 0, height: 0 };
 
   const cardW = Math.min(CARD_W, viewport.w - 24);
@@ -146,8 +159,10 @@ export default function Tour({ open, onClose, onTrySample }: { open: boolean; on
   } else {
     const left = Math.min(Math.max(rect.left, 12), viewport.w - cardW - 12);
     const below = viewport.h - (hole.top + hole.height);
-    if (below > 250) cardStyle = { top: hole.top + hole.height + GAP, left, width: cardW };
-    else if (hole.top > 250) cardStyle = { top: hole.top - GAP, left, width: cardW, transform: "translateY(-100%)" };
+    if (below > 280) cardStyle = { top: hole.top + hole.height + GAP, left, width: cardW };
+    else if (hole.top - viewport.top > 280) cardStyle = { top: hole.top - GAP, left, width: cardW, transform: "translateY(-100%)" };
+    else if (hole.left - GAP - 12 >= cardW) cardStyle = { top: hole.top, left: hole.left - GAP - cardW, width: cardW };
+    else if (viewport.w - (hole.left + hole.width) - GAP - 12 >= cardW) cardStyle = { top: hole.top, left: hole.left + hole.width + GAP, width: cardW };
     else cardStyle = { bottom: 20, left: (viewport.w - cardW) / 2, width: cardW };
   }
 
