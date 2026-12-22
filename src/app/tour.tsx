@@ -120,9 +120,17 @@ export default function Tour({ open, onClose, onTrySample }: { open: boolean; on
       window.scrollTo({ top: window.scrollY + r.top - top - offset, behavior: "smooth" });
     }
     let frame = 0;
+    let last = "";
     const track = () => {
-      setViewport({ w: window.innerWidth, h: window.innerHeight, top: headerBottom() });
-      setRect(target ? target.getBoundingClientRect() : null);
+      // Only re-render when the target or viewport actually moved, not on every frame.
+      const r = target ? target.getBoundingClientRect() : null;
+      const top = headerBottom();
+      const key = `${window.innerWidth},${window.innerHeight},${Math.round(top)},${r ? [r.top, r.left, r.width, r.height].map(Math.round).join(",") : ""}`;
+      if (key !== last) {
+        last = key;
+        setViewport({ w: window.innerWidth, h: window.innerHeight, top });
+        setRect(r);
+      }
       frame = requestAnimationFrame(track);
     };
     frame = requestAnimationFrame(track);

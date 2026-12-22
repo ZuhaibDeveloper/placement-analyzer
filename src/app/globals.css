@@ -66,7 +66,7 @@ a { color: inherit; }
 .word { display: inline-block; margin-right: .24em; animation: word-in .9s var(--ease) var(--d, 0s) backwards; }
 
 /* ---------- Header ---------- */
-.site-header { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--line); background: rgba(4, 8, 10, .6); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px); }
+.site-header { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--line); background: rgba(4, 8, 10, .6); backdrop-filter: saturate(160%) blur(16px); }
 .header-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
 .brand-mark { position: relative; width: 36px; height: 36px; flex: 0 0 36px; overflow: hidden; border-radius: 11px; box-shadow: 0 0 0 1px rgba(94, 240, 176, .25), 0 6px 20px -6px rgba(45, 212, 160, .6); transition: transform .55s var(--ease), box-shadow .4s; }
@@ -285,7 +285,7 @@ a { color: inherit; }
 
 /* Results */
 .results { padding: 0 20px 24px; }
-.report-nav { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; margin: 0 -20px 16px; padding: 12px 20px; overflow-x: auto; border-bottom: 1px solid var(--line); background: rgba(8, 15, 13, .82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); scrollbar-width: none; animation: fade .4s ease; }
+.report-nav { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; margin: 0 -20px 16px; padding: 12px 20px; overflow-x: auto; border-bottom: 1px solid var(--line); background: rgba(8, 15, 13, .82); backdrop-filter: blur(12px); scrollbar-width: none; animation: fade .4s ease; }
 .report-nav::-webkit-scrollbar { display: none; }
 .report-nav button { flex: 0 0 auto; height: 30px; padding: 0 13px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--glass); color: var(--text-2); font-size: 12.5px; font-weight: 550; transition: border-color .2s, color .2s, background .2s; }
 .report-nav button:hover { border-color: rgba(94, 240, 176, .45); background: rgba(94, 240, 176, .08); color: var(--mint); }
@@ -565,4 +565,13 @@ a { color: inherit; }
   .upload-btn { padding: 0 10px; }
   .score-ring { width: 120px; height: 120px; }
   .header-cta { padding: 0 12px; }
+}
+
+/* ---------- Phones & touch: identical look, less GPU work ---------- */
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  /* Only the already-blurred backdrop sits behind the workbench, so its own blur is invisible
+     but forces a re-blur on every frame of the rotating border. */
+  .workbench { backdrop-filter: none; }
+  /* Chips are nearly opaque; a slightly denser tint looks the same without 8 live blurs spinning. */
+  .orbit-chip { background: rgba(8, 22, 17, .96); backdrop-filter: none; }
 }
