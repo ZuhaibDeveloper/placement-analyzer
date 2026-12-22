@@ -147,7 +147,7 @@ const rows = [
   ["Styling", "CSS and Tailwind CSS", "Responsive layout and visual design"],
   ["Backend", "Next.js Route Handlers", "Secure server-side analysis and PDF extraction endpoints"],
   ["AI Model", "Google Gemini Flash", "Resume and job description reasoning"],
-  ["PDF Processing", "pdf-parse", "Text extraction from text-based PDF files"],
+  ["PDF Processing", "unpdf", "Text extraction from text-based PDF files"],
   ["Runtime", "Node.js and npm", "Local development and package management"],
   ["Deployment Option", "Vercel", "Possible future hosting for a small personal demonstration"]
 ];

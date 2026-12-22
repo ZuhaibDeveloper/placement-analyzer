@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
-const pdf = require("pdf-parse/lib/pdf-parse.js") as (data: Buffer) => Promise<{ text: string }>;
+import { extractText, getDocumentProxy } from "unpdf";
 
 export const runtime = "nodejs";
 
@@ -12,8 +9,11 @@ export async function POST(request: Request) {
   if (!(file instanceof File) || file.type !== "application/pdf") return NextResponse.json({ error: "Please upload a PDF file." }, { status: 400 });
   if (file.size > 5 * 1024 * 1024) return NextResponse.json({ error: "PDF must be smaller than 5 MB." }, { status: 400 });
   try {
-    const result = await pdf(Buffer.from(await file.arrayBuffer()));
-    return NextResponse.json({ text: result.text.trim() });
+    const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
+    const { text } = await extractText(pdf, { mergePages: true });
+    const clean = text.replace(/[ \t]+\n/g, "\n").trim();
+    if (!clean) return NextResponse.json({ error: "No readable text found. This looks like a scanned PDF; paste the text instead." }, { status: 422 });
+    return NextResponse.json({ text: clean });
   } catch (error) {
     console.error("PDF extraction failed", error instanceof Error ? error.message : error);
     return NextResponse.json({ error: "Could not read this PDF. Try a text-based PDF." }, { status: 422 });

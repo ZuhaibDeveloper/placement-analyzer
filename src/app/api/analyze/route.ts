@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+// Gemini retries plus the backup model can take a while; don't let the host cut it off.
+export const maxDuration = 60;
+
 const fallback = (resume: string, job: string, role: string) => {
   const skills = ["React", "TypeScript", "Next.js", "JavaScript", "Python", "SQL", "Git", "REST APIs", "testing", "responsive design"];
   const r = resume.toLowerCase(), j = job.toLowerCase();

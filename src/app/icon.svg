@@ -1,5 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#e1f6ec"/>
-  <path d="M32 10l4.2 13.8L50 28l-13.8 4.2L32 46l-4.2-13.8L14 28l13.8-4.2L32 10z" fill="#07845c"/>
-  <circle cx="48" cy="15" r="4" fill="#e97562"/>
+  <defs>
+    <linearGradient id="pm-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14402f"/>
+      <stop offset="1" stop-color="#03100b"/>
+    </linearGradient>
+    <radialGradient id="pm-glow" cx=".5" cy=".55" r=".55">
+      <stop offset="0" stop-color="#2dd4a0" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#2dd4a0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pm-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ff7c9" stop-opacity=".85"/>
+      <stop offset=".5" stop-color="#8ff7c9" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#67d6f5" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="pm-leaf" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#14b886"/>
+      <stop offset=".55" stop-color="#5ef0b0"/>
+      <stop offset="1" stop-color="#c8ffe6"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#pm-bg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#pm-glow)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15.5" fill="none" stroke="url(#pm-edge)"/>
+  <path d="M16 48C16 29 29 16 48 16C48 35 35 48 16 48Z" fill="url(#pm-leaf)"/>
+  <path d="M22 42L38 26M30.5 26H38V33.5" fill="none" stroke="#052a1d" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19 10.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#ffffff" opacity=".92"/>
 </svg>
